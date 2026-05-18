@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krish Kanban - Executive Project Dashboard</title>
+    <!-- Tailwind CSS Engine -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Pro Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#020617',
+                            panel: '#0b1329',
+                            card: '#111c44',
+                            border: '#1e293b',
+                            accent: '#4f46e5',
+                            accentHover: '#4338ca',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            background-image: radial-gradient(at 0% 0%, rgba(30, 27, 75, 0.4) 0px, transparent 50%),
+                              radial-gradient(at 50% 0%, rgba(15, 23, 42, 0.3) 0px, transparent 50%);
+        }
+        
+        /* Smooth Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        /* Ticker Flow Optimization (Slower, highly readable speed) */
+        @keyframes ticker {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-50%, 0, 0); }
+        }
+        .ticker-wrap {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .ticker-item {
+            display: inline-block;
+            animation: ticker 65s linear infinite;
+        }
+        .ticker-item:hover {
+            animation-play-state: paused;
+        }
+        
+        /* Card Drag State Styling */
+        .dragging {
+            opacity: 0.4;
+            transform: scale(0.95);
+            border: 2px dashed #4f46e5 !important;
+        }
+        .drag-over {
+            background-color: rgba(79, 70, 229, 0.05) !important;
+            border: 2px dashed rgba(79, 70, 229, 0.4) !important;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col antialiased">
+
+    <!-- EXECUTIVE LEVEL TOP HEADER -->
+    <header class="sticky top-0 z-50 bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/80 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <div class="bg-gradient-to-tr from-indigo-600 to-violet-500 w-10 h-10 rounded-xl flex items-center justify-center font-display font-black text-white shadow-lg shadow-indigo-500/20 tracking-wider">
+                KK
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-display font-extrabold text-xl tracking-tight text-white">Krish Kanban</h1>
+                    <span class="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider">Enterprise Ops</span>
+                </div>
+                <p class="text-xs text-slate-400 font-medium">Core Initiative: <span class="text-indigo-300">Project Sovereign-AI Integration</span></p>
+            </div>
+        </div>
+
+        <!-- High-level Sprint Status Readout -->
+        <div class="flex items-center gap-6 text-xs">
+            <div class="hidden sm:block">
+                <span class="text-slate-500 block mb-0.5 uppercase tracking-wider font-semibold">Sprint Timeline</span>
+                <span class="text-slate-200 font-bold font-mono">Sprint 18 (Q2-2026)</span>
+            </div>
+            <div class="hidden md:block">
+                <span class="text-slate-500 block mb-0.5 uppercase tracking-wider font-semibold">Overall Progress</span>
+                <span class="text-emerald-400 font-bold" id="header-progress-val">0% Completed</span>
+            </div>
+            <div class="hidden lg:block">
+                <span class="text-slate-500 block mb-0.5 uppercase tracking-wider font-semibold">Current Phase</span>
+                <span class="text-amber-400 font-bold">Audit & Optimization</span>
+            </div>
+        </div>
+
+        <!-- Executive Report Generator Trigger -->
+        <div class="flex items-center gap-3">
+            <button onclick="resetToDemoData()" class="flex items-center gap-2 px-4 py-2.5 bg-slate-900 border border-slate-800 hover:border-rose-500 hover:text-white text-slate-400 text-xs font-semibold rounded-xl transition duration-200 shadow-md" title="Reset Board to Presentation Data">
+                <i class="fa-solid fa-rotate-left text-rose-400"></i> Reset Demo
+            </button>
+            <button onclick="generateExecutiveReport()" class="flex items-center gap-2 px-4 py-2.5 bg-slate-900 border border-slate-800 hover:border-indigo-500 hover:text-white text-slate-300 text-xs font-semibold rounded-xl transition duration-200 shadow-md">
+                <i class="fa-solid fa-file-invoice text-indigo-400"></i> Executive Summary
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTINUOUS SMOOTH AI NEWS TICKER -->
+    <div class="bg-indigo-950/30 border-b border-indigo-900/40 py-2.5 px-4 flex items-center gap-3 overflow-hidden text-xs text-slate-300 font-medium">
+        <span class="bg-indigo-500 text-white font-bold text-[10px] uppercase tracking-wider px-2 py-0.5 rounded flex items-center gap-1 shrink-0 shadow-sm z-10">
+            <i class="fa-solid fa-sparkles animate-pulse"></i> Intel
+        </span>
+        <div class="ticker-wrap flex-1 cursor-pointer">
+            <div class="ticker-item inline-block whitespace-nowrap pl-4 pr-4 text-slate-400" id="global-news-ticker">
+                • OpenAI announces GPT-5 Enterprise Deployment Security Compliance guarantees (May 18, 2026) &nbsp;&nbsp;&nbsp;&nbsp; 
+                • EU AI Act audit reports mandate standardized data lineage trackers across financial networks (May 18, 2026) &nbsp;&nbsp;&nbsp;&nbsp; 
+                • AWS announces Sovereign Agentic Architecture templates to support local legal frameworks (May 18, 2026) &nbsp;&nbsp;&nbsp;&nbsp; 
+                • NVIDIA Blackwell Ultra clusters reach 99.8% operational reliability index in tier-1 data hubs (May 18, 2026)
+            </div>
+        </div>
+        <button onclick="triggerTickerManualEdit()" class="text-slate-500 hover:text-indigo-400 shrink-0 transition" title="Modify Ticker Feeds">
+            <i class="fa-solid fa-pen-to-square"></i>
+        </button>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-6 py-6 flex flex-col gap-6">
+        
+        <!-- WORKSPACE INTERACTIVE GRID -->
+        <div id="workspace-container" class="flex flex-col gap-6 transition-opacity duration-300">
+            
+            <!-- CONTROLS & UTILITIES BAR -->
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex flex-col md:flex-row gap-4 items-center justify-between">
+                <!-- Searching and Filtering UI -->
+                <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                    <div class="relative w-full sm:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                        <input type="text" id="workspace-search" oninput="runActiveFilters()" placeholder="Filter keys, epics, or names..." class="w-full bg-slate-950/70 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+                    </div>
+                    
+                    <select id="filter-epic" onchange="runActiveFilters()" class="bg-slate-950/70 border border-slate-800 text-slate-300 text-sm rounded-xl px-3 py-2.5 outline-none focus:border-indigo-500 transition cursor-pointer">
+                        <option value="all">All Epics</option>
+                        <option value="Compliance">Compliance</option>
+                        <option value="Security">Security</option>
+                        <option value="ML Ops">ML Ops</option>
+                        <option value="Infrastructure">Infrastructure</option>
+                    </select>
+
+                    <select id="filter-prio" onchange="runActiveFilters()" class="bg-slate-950/70 border border-slate-800 text-slate-300 text-sm rounded-xl px-3 py-2.5 outline-none focus:border-indigo-500 transition cursor-pointer">
+                        <option value="all">All Priorities</option>
+                        <option value="Critical">Critical</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+
+                <!-- Add Task Action buttons -->
+                <div class="flex items-center gap-3 w-full md:w-auto justify-end">
+                    <button onclick="launchNewTaskDialog()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm rounded-xl px-5 py-2.5 flex items-center gap-2 shadow-lg shadow-indigo-600/10 hover:shadow-indigo-500/20 active:translate-y-0.5 transition duration-150">
+                        <i class="fa-solid fa-circle-plus"></i> Create Task
+                    </button>
+                </div>
+            </div>
+
+            <!-- DYNAMIC KANBAN COLUMN WRAPPERS -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <!-- COLUMN 1: SPRINT BACKLOG -->
+                <div class="bg-slate-950/40 border border-slate-800/60 rounded-2xl p-4 flex flex-col min-h-[580px] max-h-[750px] transition duration-200" id="col-backlog-wrapper">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-4 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-slate-500 animate-pulse"></span>
+                            <h3 class="font-display font-bold text-sm text-slate-300 uppercase tracking-wider">Backlog</h3>
+                            <span class="bg-slate-900 text-slate-400 text-xs font-bold px-2 py-0.5 rounded-md" id="counter-backlog">0</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto space-y-3 pb-6 transition" id="column-backlog" ondragover="allowDropHandler(event)" ondragenter="dragEnterHandler(event)" ondragleave="dragLeaveHandler(event)" ondrop="dropHandler(event, 'backlog')">
+                        <!-- Dynamic Cards will render here -->
+                    </div>
+                </div>
+
+                <!-- COLUMN 2: IN DEVELOPMENT -->
+                <div class="bg-slate-950/40 border border-slate-800/60 rounded-2xl p-4 flex flex-col min-h-[580px] max-h-[750px] transition duration-200" id="col-progress-wrapper">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-4 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                            <h3 class="font-display font-bold text-sm text-slate-300 uppercase tracking-wider">In Progress</h3>
+                            <span class="bg-slate-900 text-slate-400 text-xs font-bold px-2 py-0.5 rounded-md" id="counter-progress">0</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto space-y-3 pb-6 transition" id="column-progress" ondragover="allowDropHandler(event)" ondragenter="dragEnterHandler(event)" ondragleave="dragLeaveHandler(event)" ondrop="dropHandler(event, 'progress')">
+                        <!-- Dynamic Cards will render here -->
+                    </div>
+                </div>
+
+                <!-- COLUMN 3: EXECUTIVE REVIEW -->
+                <div class="bg-slate-950/40 border border-slate-800/60 rounded-2xl p-4 flex flex-col min-h-[580px] max-h-[750px] transition duration-200" id="col-review-wrapper">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-4 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                            <h3 class="font-display font-bold text-sm text-slate-300 uppercase tracking-wider">Review Pipeline</h3>
+                            <span class="bg-slate-900 text-slate-400 text-xs font-bold px-2 py-0.5 rounded-md" id="counter-review">0</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto space-y-3 pb-6 transition" id="column-review" ondragover="allowDropHandler(event)" ondragenter="dragEnterHandler(event)" ondragleave="dragLeaveHandler(event)" ondrop="dropHandler(event, 'review')">
+                        <!-- Dynamic Cards will render here -->
+                    </div>
+                </div>
+
+                <!-- COLUMN 4: SHIPPED / SIGNED OFF -->
+                <div class="bg-slate-950/40 border border-slate-800/60 rounded-2xl p-4 flex flex-col min-h-[580px] max-h-[750px] transition duration-200" id="col-done-wrapper">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-4 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <h3 class="font-display font-bold text-sm text-slate-300 uppercase tracking-wider">Done & Closed</h3>
+                            <span class="bg-slate-900 text-slate-400 text-xs font-bold px-2 py-0.5 rounded-md" id="counter-done">0</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto space-y-3 pb-6 transition" id="column-done" ondragover="allowDropHandler(event)" ondragenter="dragEnterHandler(event)" ondragleave="dragLeaveHandler(event)" ondrop="dropHandler(event, 'done')">
+                        <!-- Dynamic Cards will render here -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- EXECUTIVE METRICS PANEL & TELEMETRY -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+                
+                <!-- METRIC CARD 1: SPRINT BURNDOWN METRICS -->
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 flex flex-col justify-between h-[210px]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Sprint Velocity Analytics</span>
+                        <span class="text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded text-[10px] font-bold">Real-time</span>
+                    </div>
+                    <div class="my-3">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <span class="text-3xl font-display font-extrabold tracking-tight text-white" id="telemetry-points-total">0/0</span>
+                            <span class="text-xs text-slate-400" id="telemetry-points-percentage">0% of story points completed</span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                            <div class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full rounded-full transition-all duration-500" id="telemetry-points-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-slate-400">
+                        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                        <span>Aligned with initial engineering velocity forecast.</span>
+                    </div>
+                </div>
+
+                <!-- METRIC CARD 2: RESOURCE DEPLOYMENT RATIOS -->
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 flex flex-col justify-between h-[210px]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Effort Weight Allocation</span>
+                        <span class="text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded text-[10px] font-bold">Dynamic</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2 items-end h-[90px] mb-2" id="resource-bar-graph">
+                        <!-- Bar columns inserted dynamically based on epic loads -->
+                    </div>
+                    <div class="flex justify-between text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                        <span>Comp</span>
+                        <span>Sec</span>
+                        <span>Ops</span>
+                        <span>Infra</span>
+                    </div>
+                </div>
+
+                <!-- METRIC CARD 3: BURNDOWN SPEED TREND -->
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 flex flex-col justify-between h-[210px]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">SLA Latency Index</span>
+                        <div class="flex items-center gap-1.5 text-xs text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded">
+                            <i class="fa-solid fa-circle-arrow-up"></i> Optimal
+                        </div>
+                    </div>
+                    <div class="flex-1 flex items-center justify-center mt-2">
+                        <!-- Dynamic Sparkline Trend representing SLA status -->
+                        <svg class="w-full h-14 overflow-visible" viewBox="0 0 300 60">
+                            <defs>
+                                <linearGradient id="slaGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.3"></stop>
+                                    <stop offset="100%" stop-color="#10b981" stop-opacity="0"></stop>
+                                </linearGradient>
+                            </defs>
+                            <path d="M 0 50 Q 50 35 100 45 T 200 15 T 300 10 L 300 60 L 0 60 Z" fill="url(#slaGrad)"></path>
+                            <path d="M 0 50 Q 50 35 100 45 T 200 15 T 300 10" fill="none" stroke="#10b981" stroke-width="2.5"></path>
+                            <circle cx="300" cy="10" r="4" fill="#10b981" stroke="#020617" stroke-width="1.5"></circle>
+                        </svg>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-400">
+                        <span>Lead Time: <strong class="text-slate-200">3.4 Days</strong></span>
+                        <span>Cycle Speed: <strong class="text-slate-200">92% Compliance</strong></span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- DYNAMIC POP-UP MODAL 1: CREATE NEW TASK DIALOG -->
+    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300" id="modal-task-create">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl p-6 md:p-8 space-y-6 shadow-2xl scale-90 transition-transform duration-300" id="modal-task-create-box">
+            
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="font-display font-extrabold text-lg text-white">Create Deliverable Card</h3>
+                <button onclick="dismissCreateDialog()" class="text-slate-500 hover:text-white transition text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">Epic Group</label>
+                        <select id="form-epic" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl p-3 outline-none focus:border-indigo-500">
+                            <option value="Compliance">Compliance</option>
+                            <option value="Security">Security</option>
+                            <option value="ML Ops">ML Ops</option>
+                            <option value="Infrastructure">Infrastructure</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">Priority Label</label>
+                        <select id="form-prio" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl p-3 outline-none focus:border-indigo-500">
+                            <option value="Critical">Critical</option>
+                            <option value="High" selected>High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">Deliverable Title</label>
+                    <input type="text" id="form-title" placeholder="e.g. Map localized prompt schemas" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl p-3 outline-none focus:border-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="col-span-2">
+                        <label class="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">Lead Assignee Name</label>
+                        <input type="text" id="form-owner" placeholder="e.g. Sarah Connor" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl p-3 outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">Story Points</label>
+                        <input type="number" id="form-points" value="3" min="1" max="21" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl p-3 outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">Detailed Operational Directive</label>
+                    <textarea id="form-desc" rows="3" placeholder="Identify standard target milestones and operational criteria..." class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-xl p-3 outline-none focus:border-indigo-500 resize-none"></textarea>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+                <button onclick="dismissCreateDialog()" class="bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white px-5 py-2.5 rounded-xl text-xs font-semibold transition">
+                    Cancel
+                </button>
+                <button onclick="commitNewTask()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2.5 rounded-xl text-xs font-semibold transition">
+                    Create Deliverable Card
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- DYNAMIC POP-UP MODAL 2: INTERACTIVE TASK DETAIL VIEW -->
+    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300" id="modal-task-detail">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl p-6 md:p-8 space-y-6 shadow-2xl scale-90 transition-transform duration-300" id="modal-task-detail-box">
+            
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <span id="detail-epic-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase">Epic</span>
+                    <span id="detail-prio-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase">Priority</span>
+                </div>
+                <button onclick="dismissDetailDialog()" class="text-slate-500 hover:text-white transition text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <h2 class="font-display font-extrabold text-xl text-white leading-snug" id="detail-title">Task Title</h2>
+                    <p class="text-xs text-slate-500 mt-1">Story Estimate: <span class="text-indigo-400 font-bold" id="detail-points">0 Points</span></p>
+                </div>
+
+                <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800 text-slate-300 text-sm leading-relaxed" id="detail-desc">
+                    Detailed task description goes here.
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="text-xs uppercase font-bold text-slate-500 tracking-wider">Subtask Compliance Checklist</h4>
+                    <div id="detail-subtasks-container" class="space-y-2 max-h-[140px] overflow-y-auto pr-2">
+                        <!-- Checklist will populate dynamic rows here -->
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 pt-2 border-t border-slate-800">
+                    <div>
+                        <span class="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">Lead Architect</span>
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-full bg-indigo-600 flex items-center justify-center text-xs font-bold text-white shadow" id="detail-avatar-circle">
+                                Init
+                            </div>
+                            <span class="text-sm text-slate-300 font-semibold" id="detail-owner-name">Owner Name</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">Interactive Action</span>
+                        <button id="detail-delete-btn" class="bg-rose-950/30 hover:bg-rose-900/40 text-rose-400 border border-rose-900/40 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash-can"></i> Archive Deliverable
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+                <button onclick="dismissDetailDialog()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl text-xs font-semibold transition w-full">
+                    Commit Updates
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- DYNAMIC POP-UP MODAL 3: EXECUTIVE SUMMARY REPORT VIEW -->
+    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300" id="modal-executive-report">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-2xl rounded-2xl p-6 md:p-8 space-y-6 shadow-2xl scale-90 transition-transform duration-300" id="modal-executive-report-box">
+            
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-file-invoice text-indigo-400"></i>
+                    <h3 class="font-display font-extrabold text-lg text-white">Project Sovereign-AI Executive Briefing</h3>
+                </div>
+                <button onclick="dismissReportDialog()" class="text-slate-500 hover:text-white transition text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    This live briefing is automatically synthesized from your active Kanban board state. Copy the summary below for your status communications.
+                </p>
+
+                <!-- Report Content Display -->
+                <div class="relative">
+                    <pre id="executive-report-text" class="bg-slate-950 p-5 rounded-xl border border-slate-800 text-xs text-slate-300 font-mono whitespace-pre-wrap overflow-y-auto max-h-[300px] leading-relaxed select-all"></pre>
+                </div>
+
+                <div id="report-copied-alert" class="hidden bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs px-3 py-2 rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Report copied to clipboard successfully!</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+                <button onclick="copyReportToClipboard()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center gap-2">
+                    <i class="fa-solid fa-copy"></i> Copy Text Summary
+                </button>
+                <button onclick="dismissReportDialog()" class="bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white px-5 py-2.5 rounded-xl text-xs font-semibold transition">
+                    Close
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- NOTIFICATION POP-UP BANNER (Custom Message box to bypass system alerts) -->
+    <div class="fixed bottom-5 right-5 z-[110] bg-slate-900 border border-slate-800 text-slate-200 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 translate-y-10 opacity-0 pointer-events-none transition-all duration-300" id="custom-notification-banner">
+        <div class="w-7 h-7 rounded-full bg-indigo-600/20 text-indigo-400 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-circle-info text-xs"></i>
+        </div>
+        <span class="text-xs font-medium" id="custom-notification-text">Notification details...</span>
+        <button onclick="dismissSystemBanner()" class="text-slate-500 hover:text-white transition text-xs pl-2">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <!-- ---------------------------------------------------- -->
+    <!-- JAVASCRIPT STATE ENGINE & CORE LOGIC -->
+    <!-- ---------------------------------------------------- -->
+    <script>
+        const defaultTasksDb = [
+            {
+                id: "task-101",
+                epic: "Compliance",
+                priority: "Critical",
+                title: "Draft Sovereign Security Compliance Ledger",
+                desc: "Formalize systematic evaluation sheets targeting data locality frameworks and alignment with delayed compliance windows set by upcoming regulatory models.",
+                owner: "Sarah Connor",
+                points: 5,
+                column: "progress",
+                subtasks: [
+                    { id: "sub-1", text: "Cross-reference EU Regulatory exceptions database", checked: true },
+                    { id: "sub-2", text: "Publish standardized lineage reporting template", checked: false },
+                    { id: "sub-3", text: "Validate pipeline architecture with internal legal counsel", checked: false }
+                ]
+            },
+            {
+                id: "task-102",
+                epic: "Security",
+                priority: "Critical",
+                title: "Deploy Automated Red-Teaming Scripts",
+                desc: "Design pipeline tasks simulating malicious prompt injections and monitor output compliance matrices automatically using sandbox logs.",
+                owner: "Alex Vance",
+                points: 8,
+                column: "backlog",
+                subtasks: [
+                    { id: "sub-4", text: "Compile 50 high-severity prompt templates", checked: false },
+                    { id: "sub-5", text: "Configure sandbox automation logging parameters", checked: false }
+                ]
+            },
+            {
+                id: "task-103",
+                epic: "ML Ops",
+                priority: "High",
+                title: "Optimize Vector DB Hybrid Search Parameters",
+                desc: "Refactor index definitions and vector dimensions to guarantee total pipeline response speed scales under 120ms staging benchmark.",
+                owner: "Sarah Connor",
+                points: 3,
+                column: "review",
+                subtasks: [
+                    { id: "sub-6", text: "Establish latency benchmark monitoring", checked: true },
+                    { id: "sub-7", text: "Benchmark Pinecone hybrid index queries", checked: true },
+                    { id: "sub-8", text: "Run automated network strain validation", checked: false }
+                ]
+            },
+            {
+                id: "task-104",
+                epic: "Infrastructure",
+                priority: "Medium",
+                title: "Provision Sovereign Cloud Virtual Clusters",
+                desc: "Build highly reliable container architecture templates and local secure nodes conforming to compliance protocols in active development sites.",
+                owner: "Jane Doe",
+                points: 13,
+                column: "done",
+                subtasks: [
+                    { id: "sub-9", text: "Verify local secure storage node isolation", checked: true },
+                    { id: "sub-10", text: "Establish cluster-to-cluster secure networks", checked: true },
+                    { id: "sub-11", text: "Automate system health checks and monitoring alert rules", checked: true }
+                ]
+            }
+        ];
+
+        // Core dynamic task state loaded from localStorage or initialized with defaults
+        let tasksDb = [];
+
+        function loadBoardState() {
+            try {
+                const localData = localStorage.getItem('krish_kanban_state');
+                if (localData) {
+                    tasksDb = JSON.parse(localData);
+                } else {
+                    tasksDb = JSON.parse(JSON.stringify(defaultTasksDb));
+                    saveBoardState();
+                }
+            } catch (e) {
+                console.error("Local Storage access restricted. Running in-memory.", e);
+                tasksDb = JSON.parse(JSON.stringify(defaultTasksDb));
+            }
+        }
+
+        function saveBoardState() {
+            try {
+                localStorage.setItem('krish_kanban_state', JSON.stringify(tasksDb));
+            } catch (e) {
+                console.error("Failed to save state to localStorage.", e);
+            }
+        }
+
+        function resetToDemoData() {
+            if (confirm("Are you sure you want to reset the board? This will overwrite your current active changes with the default presentation demo data.")) {
+                tasksDb = JSON.parse(JSON.stringify(defaultTasksDb));
+                saveBoardState();
+                renderActiveWorkspace();
+                runActiveFilters();
+                triggerSystemNotification("Board successfully reset to presentation demo state.");
+            }
+        }
+
+        // BOOTSTRAP INITIALIZATION
+        window.addEventListener('load', () => {
+            loadBoardState();
+            renderActiveWorkspace();
+            runActiveFilters();
+        });
+
+        function renderActiveWorkspace() {
+            const columns = ['backlog', 'progress', 'review', 'done'];
+            
+            // Wipe columns clear before paint
+            columns.forEach(col => {
+                const domCol = document.getElementById(`column-${col}`);
+                if (domCol) domCol.innerHTML = '';
+            });
+
+            // Map database contents into corresponding DOM columns
+            tasksDb.forEach(task => {
+                const columnContainer = document.getElementById(`column-${task.column}`);
+                if (!columnContainer) return;
+
+                // Priority Indicator Styles
+                let prioBadge = "";
+                if (task.priority === 'Critical') {
+                    prioBadge = "bg-rose-950/40 text-rose-400 border border-rose-900/30";
+                } else if (task.priority === 'High') {
+                    prioBadge = "bg-amber-950/40 text-amber-400 border border-amber-900/30";
+                } else if (task.priority === 'Medium') {
+                    prioBadge = "bg-indigo-950/40 text-indigo-400 border border-indigo-900/30";
+                } else {
+                    prioBadge = "bg-slate-900 text-slate-400 border border-slate-800";
+                }
+
+                // Epic Identifier Styles
+                let epicBadge = "";
+                if (task.epic === 'Compliance') epicBadge = "bg-purple-950/40 text-purple-300 border border-purple-900/30";
+                else if (task.epic === 'Security') epicBadge = "bg-rose-950/40 text-rose-300 border border-rose-900/30";
+                else if (task.epic === 'ML Ops') epicBadge = "bg-emerald-950/40 text-emerald-300 border border-emerald-900/30";
+                else epicBadge = "bg-sky-950/40 text-sky-300 border border-sky-900/30";
+
+                // Calculations for interactive subtask checklist
+                const totalSub = task.subtasks.length;
+                const completedSub = task.subtasks.filter(s => s.checked).length;
+                const percentDone = totalSub > 0 ? Math.round((completedSub / totalSub) * 100) : 0;
+
+                // Generates short unique initials for User Avatar circle
+                const ownerInitials = task.owner.split(" ").map(n => n[0]).join("").toUpperCase().substring(0, 2);
+
+                const cardHtml = `
+                    <div class="bg-slate-900/80 hover:bg-slate-900 border border-slate-800/80 hover:border-indigo-500/50 p-4 rounded-xl cursor-grab active:cursor-grabbing transition-all duration-200 shadow-md flex flex-col gap-3 group"
+                         draggable="true" 
+                         id="${task.id}" 
+                         ondragstart="dragStartHandler(event)" 
+                         ondragend="dragEndHandler(event)"
+                         onclick="launchTaskDetailDialog('${task.id}', event)">
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="${epicBadge} text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">${task.epic}</span>
+                            <span class="${prioBadge} text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">${task.priority}</span>
+                        </div>
+
+                        <div>
+                            <h4 class="font-display font-semibold text-sm text-slate-200 group-hover:text-white leading-snug transition-colors">${task.title}</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed mt-1 line-clamp-2">${task.desc}</p>
+                        </div>
+
+                        <!-- Mini Subtasks Progress Bar -->
+                        ${totalSub > 0 ? `
+                        <div class="space-y-1.5 py-1">
+                            <div class="flex items-center justify-between text-[10px] text-slate-500 font-bold">
+                                <span>Subtasks Progress</span>
+                                <span>${completedSub}/${totalSub} (${percentDone}%)</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-1 overflow-hidden">
+                                <div class="bg-indigo-500 h-full rounded-full transition-all duration-300" style="width: ${percentDone}%"></div>
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px] text-slate-400 font-medium">
+                            <div class="flex items-center gap-1.5">
+                                <div class="w-5 h-5 rounded-full bg-indigo-600/30 border border-indigo-500/20 text-[9px] font-bold text-slate-200 flex items-center justify-center">
+                                    ${ownerInitials}
+                                </div>
+                                <span class="max-w-[85px] truncate">${task.owner}</span>
+                            </div>
+                            <div class="flex items-center gap-1 font-mono text-slate-500">
+                                <i class="fa-solid fa-calculator text-[9px]"></i>
+                                <span>${task.points} SP</span>
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+                columnContainer.insertAdjacentHTML('beforeend', cardHtml);
+            });
+
+            syncKPIsAndTelemetry();
+        }
+
+        // NATIVE DRAG AND DROP UTILITY LOGIC
+        function dragStartHandler(e) {
+            e.target.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', e.target.id);
+            // Ensure visual preview remains correct
+            setTimeout(() => e.target.classList.add('invisible'), 0);
+        }
+
+        function dragEndHandler(e) {
+            e.target.classList.remove('dragging', 'invisible');
+            // Remove highlighted drops
+            document.querySelectorAll('[id^="col-"]').forEach(col => {
+                col.classList.remove('drag-over');
+            });
+        }
+
+        function allowDropHandler(e) {
+            e.preventDefault();
+        }
+
+        function dragEnterHandler(e) {
+            e.preventDefault();
+            const wrapper = e.target.closest('[id$="-wrapper"]');
+            if (wrapper) {
+                wrapper.classList.add('drag-over');
+            }
+        }
+
+        function dragLeaveHandler(e) {
+            const wrapper = e.target.closest('[id$="-wrapper"]');
+            if (wrapper && !wrapper.contains(e.relatedTarget)) {
+                wrapper.classList.remove('drag-over');
+            }
+        }
+
+        function dropHandler(e, columnName) {
+            e.preventDefault();
+            const taskId = e.dataTransfer.getData('text/plain');
+            const targetTask = tasksDb.find(t => t.id === taskId);
+            
+            if (targetTask) {
+                targetTask.column = columnName;
+                saveBoardState();
+                renderActiveWorkspace();
+                runActiveFilters();
+                triggerSystemNotification(`Card "${targetTask.title}" moved to ${columnName.toUpperCase()}`);
+            }
+        }
+
+        // MULTI-FACTOR FILTER ENGINE
+        function runActiveFilters() {
+            const query = document.getElementById('workspace-search').value.toLowerCase();
+            const filterEpic = document.getElementById('filter-epic').value;
+            const filterPrio = document.getElementById('filter-prio').value;
+
+            tasksDb.forEach(task => {
+                const cardDom = document.getElementById(task.id);
+                if (!cardDom) return;
+
+                const matchesQuery = task.title.toLowerCase().includes(query) || 
+                                     task.desc.toLowerCase().includes(query) || 
+                                     task.owner.toLowerCase().includes(query);
+                const matchesEpic = (filterEpic === 'all') || (task.epic === filterEpic);
+                const matchesPrio = (filterPrio === 'all') || (task.priority === filterPrio);
+
+                if (matchesQuery && matchesEpic && matchesPrio) {
+                    cardDom.classList.remove('hidden');
+                } else {
+                    cardDom.classList.add('hidden');
+                }
+            });
+
+            updateColumnCounterPills();
+        }
+
+        function updateColumnCounterPills() {
+            const columns = ['backlog', 'progress', 'review', 'done'];
+            columns.forEach(col => {
+                const currentColumnDiv = document.getElementById(`column-${col}`);
+                const visibleCards = Array.from(currentColumnDiv.children).filter(card => !card.classList.contains('hidden')).length;
+                document.getElementById(`counter-${col}`).textContent = visibleCards;
+            });
+        }
+
+        // ANALYTICAL TELEMETRY SYNC
+        function syncKPIsAndTelemetry() {
+            // Count story points
+            const totalPoints = tasksDb.reduce((sum, t) => sum + t.points, 0);
+            const donePoints = tasksDb.filter(t => t.column === 'done').reduce((sum, t) => sum + t.points, 0);
+            const percentPoints = totalPoints > 0 ? Math.round((donePoints / totalPoints) * 100) : 0;
+
+            // Header metric
+            const headerProgressVal = document.getElementById('header-progress-val');
+            if (headerProgressVal) {
+                headerProgressVal.textContent = `${percentPoints}% Completed`;
+            }
+            
+            // Burndown card values
+            document.getElementById('telemetry-points-total').textContent = `${donePoints}/${totalPoints}`;
+            document.getElementById('telemetry-points-percentage').textContent = `${percentPoints}% of story points completed`;
+            document.getElementById('telemetry-points-bar').style.width = `${percentPoints}%`;
+
+            // Effort distribution bar chart generator
+            const epics = ['Compliance', 'Security', 'ML Ops', 'Infrastructure'];
+            const resourceBarGraph = document.getElementById('resource-bar-graph');
+            resourceBarGraph.innerHTML = '';
+
+            let maxEpicPoints = 1;
+            const epicCalculations = epics.map(ep => {
+                const points = tasksDb.filter(t => t.epic === ep).reduce((sum, t) => sum + t.points, 0);
+                if (points > maxEpicPoints) maxEpicPoints = points;
+                return { name: ep, pts: points };
+            });
+
+            epicCalculations.forEach(epic => {
+                const heightPct = Math.max(10, Math.round((epic.pts / maxEpicPoints) * 100));
+                
+                // Set color
+                let barColor = "bg-indigo-500 hover:bg-indigo-400";
+                if (epic.name === 'Security') barColor = "bg-rose-500 hover:bg-rose-400";
+                else if (epic.name === 'ML Ops') barColor = "bg-emerald-500 hover:bg-emerald-400";
+                else if (epic.name === 'Infrastructure') barColor = "bg-sky-500 hover:bg-sky-400";
+
+                const barDom = `
+                    <div class="flex flex-col items-center gap-1 group/bar h-full justify-end">
+                        <span class="text-[9px] font-bold text-slate-400 opacity-0 group-hover/bar:opacity-100 transition-opacity mb-1 shrink-0 font-mono">${epic.pts} SP</span>
+                        <div class="${barColor} rounded-t-md transition-all duration-500 w-8 cursor-help" style="height: ${heightPct}%" title="${epic.name}: ${epic.pts} Story Points"></div>
+                    </div>
+                `;
+                resourceBarGraph.insertAdjacentHTML('beforeend', barDom);
+            });
+        }
+
+        // NEW TASK DIALOG ACTIONS
+        function launchNewTaskDialog() {
+            const modal = document.getElementById('modal-task-create');
+            const box = document.getElementById('modal-task-create-box');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            box.classList.remove('scale-90');
+        }
+
+        function dismissCreateDialog() {
+            const modal = document.getElementById('modal-task-create');
+            const box = document.getElementById('modal-task-create-box');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            box.classList.add('scale-90');
+
+            // Reset forms
+            document.getElementById('form-title').value = '';
+            document.getElementById('form-owner').value = '';
+            document.getElementById('form-desc').value = '';
+            document.getElementById('form-points').value = '3';
+        }
+
+        function commitNewTask() {
+            const title = document.getElementById('form-title').value.trim();
+            const owner = document.getElementById('form-owner').value.trim();
+            const epic = document.getElementById('form-epic').value;
+            const priority = document.getElementById('form-prio').value;
+            const points = parseInt(document.getElementById('form-points').value) || 1;
+            const desc = document.getElementById('form-desc').value.trim();
+
+            if (!title || !owner) {
+                triggerSystemNotification('Alert: Please specify both task title and assignee before creating a card.');
+                return;
+            }
+
+            const uniqueId = `task-${Date.now()}`;
+            const newTask = {
+                id: uniqueId,
+                epic: epic,
+                priority: priority,
+                title: title,
+                desc: desc || 'Direct instructions pending architectural validation.',
+                owner: owner,
+                points: points,
+                column: 'backlog',
+                subtasks: [
+                    { id: `${uniqueId}-sub-1`, text: "Initialize requirements trace", checked: false },
+                    { id: `${uniqueId}-sub-2`, text: "Review deliverables audit compliance logs", checked: false }
+                ]
+            };
+
+            tasksDb.push(newTask);
+            saveBoardState();
+            renderActiveWorkspace();
+            runActiveFilters();
+            dismissCreateDialog();
+            triggerSystemNotification(`Task "${title}" created successfully inside Backlog.`);
+        }
+
+        // INTERACTIVE TASK DETAIL DIALOG HANDLERS
+        let activeSelectedTaskId = null;
+        function launchTaskDetailDialog(taskId, event) {
+            // Prevent interference if dragging/dropping is clicked
+            if (event.target.closest('button')) return;
+
+            activeSelectedTaskId = taskId;
+            const task = tasksDb.find(t => t.id === taskId);
+            if (!task) return;
+
+            const modal = document.getElementById('modal-task-detail');
+            const box = document.getElementById('modal-task-detail-box');
+
+            // Title and description maps
+            document.getElementById('detail-title').textContent = task.title;
+            document.getElementById('detail-desc').textContent = task.desc;
+            document.getElementById('detail-points').textContent = `${task.points} Story Points`;
+            document.getElementById('detail-owner-name').textContent = task.owner;
+
+            // Generate initial text
+            const initials = task.owner.split(" ").map(n => n[0]).join("").toUpperCase().substring(0, 2);
+            document.getElementById('detail-avatar-circle').textContent = initials;
+
+            // Badges mapping
+            const epicPill = document.getElementById('detail-epic-badge');
+            epicPill.textContent = task.epic;
+            if (task.epic === 'Compliance') epicPill.className = "px-2.5 py-1 rounded bg-purple-950/40 text-purple-300 border border-purple-900/30 text-[10px] font-bold uppercase";
+            else if (task.epic === 'Security') epicPill.className = "px-2.5 py-1 rounded bg-rose-950/40 text-rose-300 border border-rose-900/30 text-[10px] font-bold uppercase";
+            else if (task.epic === 'ML Ops') epicPill.className = "px-2.5 py-1 rounded bg-emerald-950/40 text-emerald-300 border border-emerald-900/30 text-[10px] font-bold uppercase";
+            else epicPill.className = "px-2.5 py-1 rounded bg-sky-950/40 text-sky-300 border border-sky-900/30 text-[10px] font-bold uppercase";
+
+            const prioPill = document.getElementById('detail-prio-badge');
+            prioPill.textContent = `${task.priority} Priority`;
+            if (task.priority === 'Critical') prioPill.className = "px-2.5 py-1 rounded bg-rose-950/40 text-rose-400 border border-rose-900/30 text-[10px] font-bold uppercase";
+            else if (task.priority === 'High') prioPill.className = "px-2.5 py-1 rounded bg-amber-950/40 text-amber-400 border border-amber-900/30 text-[10px] font-bold uppercase";
+            else if (task.priority === 'Medium') prioPill.className = "px-2.5 py-1 rounded bg-indigo-950/40 text-indigo-400 border border-indigo-900/30 text-[10px] font-bold uppercase";
+            else prioPill.className = "px-2.5 py-1 rounded bg-slate-900 text-slate-400 border border-slate-800 text-[10px] font-bold uppercase";
+
+            // Map checkbox items
+            const subtaskContainer = document.getElementById('detail-subtasks-container');
+            subtaskContainer.innerHTML = '';
+            
+            if (task.subtasks.length === 0) {
+                subtaskContainer.innerHTML = '<span class="text-xs text-slate-500">No subtasks are attached to this card.</span>';
+            } else {
+                task.subtasks.forEach(sub => {
+                    const checkItem = `
+                        <label class="flex items-center gap-3 p-2.5 bg-slate-950/50 hover:bg-slate-950 border border-slate-800 rounded-xl cursor-pointer text-xs text-slate-300 select-none transition">
+                            <input type="checkbox" ${sub.checked ? 'checked' : ''} onchange="toggleSubtaskState('${task.id}', '${sub.id}')" class="rounded border-slate-800 text-indigo-600 focus:ring-indigo-500 w-4 h-4 bg-slate-950">
+                            <span class="${sub.checked ? 'line-through text-slate-500' : ''}">${sub.text}</span>
+                        </label>
+                    `;
+                    subtaskContainer.insertAdjacentHTML('beforeend', checkItem);
+                });
+            }
+
+            // Assign archive callback function
+            document.getElementById('detail-delete-btn').onclick = () => {
+                deleteActiveTaskCard(task.id);
+            };
+
+            // Display
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            box.classList.remove('scale-90');
+        }
+
+        function toggleSubtaskState(taskId, subtaskId) {
+            const task = tasksDb.find(t => t.id === taskId);
+            if (!task) return;
+
+            const sub = task.subtasks.find(s => s.id === subtaskId);
+            if (sub) {
+                sub.checked = !sub.checked;
+                saveBoardState();
+                // Redraw checklist items dynamically
+                launchTaskDetailDialog(taskId, { target: {} });
+                renderActiveWorkspace();
+                runActiveFilters();
+            }
+        }
+
+        function dismissDetailDialog() {
+            const modal = document.getElementById('modal-task-detail');
+            const box = document.getElementById('modal-task-detail-box');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            box.classList.add('scale-90');
+            activeSelectedTaskId = null;
+        }
+
+        function deleteActiveTaskCard(taskId) {
+            const task = tasksDb.find(t => t.id === taskId);
+            const title = task ? task.title : 'Task';
+            tasksDb = tasksDb.filter(t => t.id !== taskId);
+            saveBoardState();
+            renderActiveWorkspace();
+            runActiveFilters();
+            dismissDetailDialog();
+            triggerSystemNotification(`Archived "${title}" successfully.`);
+        }
+
+        // EXECUTIVE SUMMARY SYNTHESIS
+        function generateExecutiveReport() {
+            const totalTasks = tasksDb.length;
+            const completedTasks = tasksDb.filter(t => t.column === 'done').length;
+            const reviewTasks = tasksDb.filter(t => t.column === 'review').length;
+            const activeTasks = tasksDb.filter(t => t.column === 'progress').length;
+            const backlogTasks = tasksDb.filter(t => t.column === 'backlog').length;
+
+            const totalPoints = tasksDb.reduce((sum, t) => sum + t.points, 0);
+            const donePoints = tasksDb.filter(t => t.column === 'done').reduce((sum, t) => sum + t.points, 0);
+            const percentComplete = totalPoints > 0 ? Math.round((donePoints / totalPoints) * 100) : 0;
+
+            let epicsSummary = "";
+            const epics = ['Compliance', 'Security', 'ML Ops', 'Infrastructure'];
+            epics.forEach(ep => {
+                const count = tasksDb.filter(t => t.epic === ep).length;
+                const points = tasksDb.filter(t => t.epic === ep).reduce((sum, t) => sum + t.points, 0);
+                epicsSummary += `  - ${ep}: ${count} deliverables (${points} Story Points)\n`;
+            });
+
+            const reportString = `=====================================================
+SOCIALLY SECURE SOVEREIGN-AI PROJECT BRIEFING
+SATELLITE STATUS REPORT: SPRINT 18 (Q2-2026)
+DATE: May 18, 2026
+=====================================================
+
+1. EXECUTIVE METRICS & STATUS
+  - Status Indicator: ON TRACK (Sovereign Integration Phase)
+  - Overall Completion: ${percentComplete}% (${donePoints} of ${totalPoints} Story Points)
+  - Sprint Phase: Core Audit & Security Verification
+
+2. WORKSPACE STATE BREAKDOWN
+  - Backlog: ${backlogTasks} task(s)
+  - In Progress: ${activeTasks} task(s)
+  - Review Pipeline: ${reviewTasks} task(s)
+  - Done & Shipped: ${completedTasks} task(s)
+
+3. EFFORT Weight Allocation (by Epic)
+${epicsSummary}
+4. HIGH-RISK PRIORITIES
+${tasksDb.filter(t => t.priority === 'Critical').map(t => `  [CRITICAL] ${t.title} (Owner: ${t.owner})`).join("\n") || "  No active Critical risks."}
+
+5. CRITICAL DIRECTIVE SUMMARY
+Our primary ML Ops workloads remain aligned with target 120ms vector query execution limits. Security pipelines are auditing Prompt Injection countermeasures ahead of staging deployment windows. All deliverables are compliant with target legal regulations.
+`;
+
+            document.getElementById('executive-report-text').textContent = reportString;
+            document.getElementById('report-copied-alert').classList.add('hidden');
+
+            const modal = document.getElementById('modal-executive-report');
+            const box = document.getElementById('modal-executive-report-box');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            box.classList.remove('scale-90');
+        }
+
+        function dismissReportDialog() {
+            const modal = document.getElementById('modal-executive-report');
+            const box = document.getElementById('modal-executive-report-box');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            box.classList.add('scale-90');
+        }
+
+        function copyReportToClipboard() {
+            const reportText = document.getElementById('executive-report-text').textContent;
+            
+            // Create a temporary textarea to hold the text to copy
+            const tempEl = document.createElement('textarea');
+            tempEl.value = reportText;
+            document.body.appendChild(tempEl);
+            tempEl.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    document.getElementById('report-copied-alert').classList.remove('hidden');
+                    triggerSystemNotification("Success: Briefing summary copied to clipboard.");
+                } else {
+                    triggerSystemNotification("Failed: Copy command was unsuccessful.");
+                }
+            } catch (err) {
+                triggerSystemNotification("Failed: Clipboard access was restricted.");
+            }
+            
+            document.body.removeChild(tempEl);
+        }
+
+        // CUSTOM NOTIFICATION TOAST BAR HANDLERS
+        let notificationTimeout = null;
+        function triggerSystemNotification(message) {
+            const banner = document.getElementById('custom-notification-banner');
+            const text = document.getElementById('custom-notification-text');
+            
+            text.textContent = message;
+            banner.classList.remove('translate-y-10', 'opacity-0', 'pointer-events-none');
+
+            if (notificationTimeout) clearTimeout(notificationTimeout);
+            notificationTimeout = setTimeout(() => {
+                dismissSystemBanner();
+            }, 4000);
+        }
+
+        function dismissSystemBanner() {
+            const banner = document.getElementById('custom-notification-banner');
+            banner.classList.add('translate-y-10', 'opacity-0', 'pointer-events-none');
+        }
+
+        // MANUAL EDIT FOR GLOBAL NEWS TICKER
+        function triggerTickerManualEdit() {
+            const currentText = document.getElementById('global-news-ticker').textContent.trim();
+            const responseText = prompt("Corporate Alert Feed Editor:", currentText);
+            
+            if (responseText && responseText.trim() !== "") {
+                const formattedText = responseText.trim().replace(/^•\s*/, '');
+                const finalTickerHtml = `• ${formattedText} &nbsp;&nbsp;&nbsp;&nbsp; • ${formattedText}`;
+                document.getElementById('global-news-ticker').innerHTML = finalTickerHtml;
+                triggerSystemNotification("AI News Feed updated successfully.");
+            }
+        }
+    </script>
+</body>
+</html>
